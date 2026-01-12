@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mîzan Muhasebesi — 40 Soru (Offline)</title>
+  <meta name="color-scheme" content="light dark" />
+  <style>
+    :root{
+      --bg: #f5f5f7;
+      --card: rgba(255,255,255,0.86);
+      --text: #111114;
+      --muted:#6b6b73;
+      --line: rgba(0,0,0,0.10);
+      --shadow: 0 10px 30px rgba(0,0,0,0.08);
+      --radius: 20px;
+      --accent: #0a84ff; /* iOS blue */
+      --ok: #34c759;
+      --warn: #ff9f0a;
+      --bad: #ff3b30;
+    }
+    @media (prefers-color-scheme: dark){
+      :root{
+        --bg: #0b0b0d;
+        --card: rgba(28,28,30,0.78);
+        --text: #f2f2f7;
+        --muted:#a1a1aa;
+        --line: rgba(255,255,255,0.10);
+        --shadow: 0 10px 30px rgba(0,0,0,0.40);
+      }
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "SF Pro Text", "SF Pro Display", Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% -10%, rgba(10,132,255,0.10), transparent 60%),
+        radial-gradient(900px 600px at 90% 10%, rgba(52,199,89,0.08), transparent 55%),
+        var(--bg);
+      line-height:1.35;
+    }
+    .wrap{ max-width:980px; margin:0 auto; padding:18px 16px 64px; }
+    .topbar{
+      position: sticky; top:0; z-index: 10;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: linear-gradient(to bottom, rgba(245,245,247,0.72), rgba(245,245,247,0.40));
+      border-bottom: 1px solid var(--line);
+      padding: 12px 0;
+    }
+    @media (prefers-color-scheme: dark){
+      .topbar{
+        background: linear-gradient(to bottom, rgba(11,11,13,0.72), rgba(11,11,13,0.35));
+      }
+    }
+    .row{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+    h1{ margin:0; font-size:20px; letter-spacing:-0.02em; }
+    .sub{ margin-top:6px; color:var(--muted); font-size:13px; }
+    .card{
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .card h2{ margin:0 0 10px; font-size:16px; letter-spacing:-0.01em; }
+    .tiny{ font-size:12px; color:var(--muted); }
+    .btns{ display:flex; gap:10px; flex-wrap:wrap; }
+    button{
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.6);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      cursor:pointer;
+      transition: transform .05s ease, border-color .15s ease, background .15s ease;
+    }
+    @media (prefers-color-scheme: dark){
+      button{ background: rgba(255,255,255,0.06); }
+    }
+    button:hover{ border-color: rgba(10,132,255,0.35); }
+    button:active{ transform: translateY(1px); }
+    .primary{
+      border-color: rgba(10,132,255,0.45);
+      background: rgba(10,132,255,0.12);
+    }
+    .pill{
+      border: 1px solid var(--line);
+      padding:6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      display:inline-flex;
+      gap:6px;
+      align-items:center;
+      white-space:nowrap;
+    }
+    .progress{
+      height:10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      overflow:hidden;
+      background: rgba(0,0,0,0.03);
+    }
+    .fill{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(10,132,255,0.95), rgba(52,199,89,0.95));
+    }
+
+    .sectionHead{
+      display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+      margin-top: 2px;
+    }
+    .sectionMeta{ font-size:12px; color:var(--muted); }
+    .q{
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 10px;
+      background: rgba(255,255,255,0.45);
+    }
+    @media (prefers-color-scheme: dark){
+      .q{ background: rgba(255,255,255,0.04); }
+    }
+    .qtitle{ font-weight: 650; font-size: 14px; letter-spacing:-0.01em; }
+    .qref{ margin-top:6px; font-size:12px; color:var(--muted); }
+    .scale{
+      margin-top: 10px;
+      display:grid;
+      grid-template-columns: repeat(5, minmax(48px, 1fr));
+      gap: 8px;
+    }
+    .opt{
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align:center;
+      user-select:none;
+      cursor:pointer;
+      font-size: 13px;
+      background: rgba(255,255,255,0.55);
+      transition: border-color .15s ease, background .15s ease, transform .05s ease;
+    }
+    @media (prefers-color-scheme: dark){
+      .opt{ background: rgba(255,255,255,0.06); }
+    }
+    .opt:active{ transform: translateY(1px); }
+    .opt.sel{
+      border-color: rgba(10,132,255,0.65);
+      background: rgba(10,132,255,0.12);
+    }
+    .legend{
+      display:flex; justify-content:space-between; gap:8px;
+      margin-top: 8px; font-size: 11px; color: var(--muted);
+    }
+
+    table{ width:100%; border-collapse: collapse; margin-top:10px; }
+    th, td{ text-align:left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+    th{ font-size:12px; color:var(--muted); font-weight:600; }
+    td.right{ text-align:right; }
+    .badge{
+      font-size:12px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      color: var(--muted);
+    }
+    .scoreBig{ font-size: 34px; font-weight: 800; letter-spacing:-0.03em; }
+    .note{
+      width:100%;
+      margin-top:10px;
+      border:1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.45);
+      color: var(--text);
+      font-size: 13px;
+      outline:none;
+    }
+    @media (prefers-color-scheme: dark){
+      .note{ background: rgba(255,255,255,0.04); }
+    }
+    .hintList{ margin: 8px 0 0; padding-left: 16px; color: var(--muted); font-size: 13px; }
+    .footer{ margin-top: 14px; color: var(--muted); font-size: 12px; }
+    a{ color: var(--accent); text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="wrap" style="padding: 0 16px;">
+      <div class="row">
+        <div>
+          <h1>🧭 Mîzan Muhasebesi — 40 Soru</h1>
+          <div class="sub">Niyet: “hesaba çekilmeden önce kendini hesaba çekmek”. Veri sadece cihazında kalır.</div>
+        </div>
+        <div class="btns">
+          <button class="primary" id="btnGo">Devam et</button>
+          <button id="btnSummary">Özet</button>
+          <button id="btnExport">JSON</button>
+          <button id="btnReset">Sıfırla</button>
+          <button id="btnPrint">Yazdır</button>
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <div class="row">
+          <div class="pill" id="pillCount">0/40</div>
+          <div class="pill">Skala: 1=Hiç · 5=Sürekli</div>
+          <div class="pill">Dark mode otomatik</div>
+        </div>
+        <div class="progress" style="margin-top:10px"><div class="fill" id="fill"></div></div>
+        <div class="tiny" id="progText" style="margin-top:6px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <h2>Bu anket neyi ölçüyor?</h2>
+      <div class="tiny">
+        Sorular “mîzan/hesap”, “zerre kadar amel”, “samimi tövbe”, “kul hakkı”, “güzel ahlâk”, “zikir/namaz” gibi ana omurgalardan türetilmiştir.
+        Bu bir fetva veya garanti değil; <b>pratik muhasebe</b> aracıdır.
+      </div>
+      <ul class="hintList">
+        <li><b>Mîzan & adalet:</b> 21:47, 99:7-8</li>
+        <li><b>Tövbe umudu:</b> 66:8, 25:70, 11:114</li>
+        <li><b>Kul hakkı ciddiyeti:</b> Müslim 2581 (müflis)</li>
+        <li><b>Tövbe kapısı:</b> Müslim 2759a</li>
+        <li><b>Tövbe edenin durumu:</b> İbn Mâce 4250</li>
+      </ul>
+      <div class="footer">
+        İpucu: en çok fayda “dürüst cevap + tek bir zayıf alanı 7 gün güçlendirme” ile geliyor.
+      </div>
+    </div>
+
+    <div id="survey"></div>
+
+    <div class="card" id="summaryCard" style="display:none">
+      <div class="row" style="align-items:flex-end;">
+        <div>
+          <h2 style="margin-bottom:6px">Özet</h2>
+          <div class="tiny">Genel ortalama ve bölüm bazlı tablo. En düşük 3 alan için mini öneriler.</div>
+        </div>
+        <div style="text-align:right">
+          <div class="tiny">Genel Ortalama</div>
+          <div class="scoreBig" id="overall">—</div>
+        </div>
+      </div>
+
+      <table id="tbl"></table>
+
+      <h2 style="margin-top:14px">Mini Plan (7 gün)</h2>
+      <div class="tiny" id="planText"></div>
+
+      <h2 style="margin-top:14px">Kısa Not (isteğe bağlı)</h2>
+      <textarea class="note" id="note" rows="4" placeholder="Bugün kendimle ilgili gördüğüm en net şey… (örnek: kul hakkı hassasiyeti, namaz vakti, tetikleyiciler, dil, vb.)"></textarea>
+    </div>
+
+  </div>
+
+<script>
+  const KEY = "mizan_anket_40_v1";
+
+  // 1..5 ölçek
+  const SCALE = [
+    {v:1, t:"Hiç"},
+    {v:2, t:"Nadiren"},
+    {v:3, t:"Bazen"},
+    {v:4, t:"Çoğu zaman"},
+    {v:5, t:"Sürekli"},
+  ];
+
+  // 40 soru / 8 bölüm x 5 soru
+  // Ref alanı: kısa “omurga” referansları (hepsi birebir aynı metin değil; prensipten türetilmiş).
+  const SECTIONS = [
+    {
+      id:"mizan_hesap",
+      title:"Mîzan & Hesap Bilinci",
+      meta:"Terazinin hak oluşu, zerre kadar amelin görülmesi",
+      ref:"Kur’an: 21:47, 99:7-8",
+      qs:[
+        {id:"mh1", text:"Bugün yaptıklarımın Allah katında kayda geçtiği bilinciyle hareket ettim.", ref:"21:47"},
+        {id:"mh2", text:"Küçük gibi görünen bir iyiliği sırf küçük diye küçümsemedim.", ref:"99:7"},
+        {id:"mh3", text:"Küçük gibi görünen bir kötülüğü sırf küçük diye hafife almadım.", ref:"99:8"},
+        {id:"mh4", text:"Niyetimi (riya/ego karışımı) fark edip düzeltmeye çalıştım.", ref:"Genel muhasebe"},
+        {id:"mh5", text:"Günün sonunda 2 dakika “ne yaptım?” diye iç muhasebe yaptım.", ref:"Muhasebe adabı"}
+      ]
+    },
+    {
+      id:"tovbe_umut",
+      title:"Tövbe, İstiğfar & Umut",
+      meta:"Samimi tövbe, günahın silinmesi, tövbe kapısının açıklığı",
+      ref:"Kur’an: 66:8, 25:70, 11:114 · Hadis: Müslim 2759a · İbn Mâce 4250",
+      qs:[
+        {id:"tu1", text:"Hata yapınca geciktirmeden istiğfar/tövbe ile Allah’a döndüm.", ref:"Müslim 2759a"},
+        {id:"tu2", text:"Tövbe ederken ‘terk + pişmanlık + dönmemeye azim’ tarafını ciddiye aldım.", ref:"66:8"},
+        {id:"tu3", text:"Tövbe sonrası küçük de olsa bir salih amel ekledim (sadaka, dua, iyilik).", ref:"11:114"},
+        {id:"tu4", text:"Ümitsizliğe kapılmak yerine rahmet kapısını diri tuttum.", ref:"66:8"},
+        {id:"tu5", text:"Geçmiş günahı bahane edip “nasıl olsa battım” demedim; ayağa kalktım.", ref:"İbn Mâce 4250"}
+      ]
+    },
+    {
+      id:"namaz_farzl",
+      title:"Farzlar & Namaz Disiplini",
+      meta:"Namazı vakitlerinde koruma ve temel ibadet omurgası",
+      ref:"Kur’an: 11:114 (namazın kötülükleri gidermesi ilkesi)",
+      qs:[
+        {id:"nf1", text:"Beş vakit namazı vaktinde kılmaya gerçek bir öncelik verdim.", ref:"Genel ibadet"},
+        {id:"nf2", text:"Namaza engel olan erteleme/oyalanma alışkanlığını kırmak için önlem aldım.", ref:"Disiplin"},
+        {id:"nf3", text:"Abdest/temizlik konularında ciddiyetimi korudum.", ref:"Genel ibadet"},
+        {id:"nf4", text:"Namazdan sonra en az 30 saniye dua/zikr ile kalbimi topladım.", ref:"Zikir omurgası"},
+        {id:"nf5", text:"İbadeti sadece “yaptım bitti” değil; huşû için gayret olarak gördüm.", ref:"İhsan bilinci"}
+      ]
+    },
+    {
+      id:"quran_zikir",
+      title:"Kur’an & Zikir",
+      meta:"Kalbi besleyen düzen: Kur’an, zikir, salavat",
+      ref:"Hadis omurgası: zikirlerin mizanda ağırlığı (genel)",
+      qs:[
+        {id:"qz1", text:"Bugün Kur’an’dan az da olsa düzenli bir pay ayırdım.", ref:"Kur’an ile bağ"},
+        {id:"qz2", text:"Gün içinde zikirle kalbimi toparladım (kısa bile olsa).", ref:"Zikir"},
+        {id:"qz3", text:"Dilimi faydalı sözle meşgul etmeye çalıştım (boş söz azalttım).", ref:"Ahlâk"},
+        {id:"qz4", text:"Salavatı ihmal etmemeye çalıştım.", ref:"Sünnet sevgisi"},
+        {id:"qz5", text:"Ekran tüketimi yerine en az 5 dk tefekkür/dua koyabildim.", ref:"Muhasebe"}
+      ]
+    },
+    {
+      id:"ahlak_dil",
+      title:"Ahlâk & Dil",
+      meta:"Mizanda en ağır şeylerden: güzel ahlâk; dilin korunması",
+      ref:"Hadis: güzel ahlâkın ağırlığı (genel sahih anlam) · Kul hakkına bağlanır",
+      qs:[
+        {id:"ad1", text:"Gıybet/dedikodu ortamında ya sustum ya yön değiştirdim.", ref:"Dil terbiyesi"},
+        {id:"ad2", text:"Kırıcı konuşmadan önce durup yumuşatabildim.", ref:"Güzel ahlâk"},
+        {id:"ad3", text:"Yalan/abartı/aldatma gibi şeylerden uzak durdum.", ref:"Emanet/صدق"},
+        {id:"ad4", text:"Öfke anında hızla helallik/özür ile tamire yöneldim.", ref:"Islah"},
+        {id:"ad5", text:"Bugün bir kişiye bilinçli şekilde nezaket/merhamet gösterdim.", ref:"Güzel ahlâk"}
+      ]
+    },
+    {
+      id:"kul_hakki",
+      title:"Kul Hakkı (Çok kritik)",
+      meta:"Hak yeme, iftira, kırma; “müflis” tehlikesi",
+      ref:"Hadis: Sahih Müslim 2581",
+      qs:[
+        {id:"kh1", text:"Kimsenin hakkını yememek için titiz davrandım (para/zaman/emek).", ref:"Müslim 2581"},
+        {id:"kh2", text:"Emanete (sır, eşya, iş) riayet ettim.", ref:"Müslim 2581 (hak boyutu)"},
+        {id:"kh3", text:"Birini kırdıysam helallik/özür adımı attım.", ref:"Müslim 2581"},
+        {id:"kh4", text:"İftira/karalama/alay gibi kul hakkına giren şeylerden uzak durdum.", ref:"Müslim 2581"},
+        {id:"kh5", text:"Bugün adaletli olmaya çalıştım (haklıyken bile ezmemek).", ref:"Müslim 2581"}
+      ]
+    },
+    {
+      id:"helal_israf",
+      title:"Helal Hassasiyeti & İsraf",
+      meta:"Helal lokma, ölçü, şükür; israfı azaltma",
+      ref:"Kur’an ilkeleri + muhasebe; mizanda ‘küçük’ görünenler de görülür",
+      qs:[
+        {id:"hi1", text:"Kazanç/harcama tarafında helal hassasiyetimi korudum.", ref:"Genel ilke"},
+        {id:"hi2", text:"İsrafı (para, yiyecek, zaman) azaltmak için bilinçli fren yaptım.", ref:"Muhasebe"},
+        {id:"hi3", text:"Bir iyilik/sadaka yaptım (küçük bile olsa).", ref:"99:7"},
+        {id:"hi4", text:"Nimetleri şükürle karşıladım; şikâyeti azalttım.", ref:"Kalp terbiyesi"},
+        {id:"hi5", text:"Ekran/alışveriş gibi ‘tetikleyici’ alanlarda sınır koyabildim.", ref:"Korunma"}
+      ]
+    },
+    {
+      id:"kalp_korunma",
+      title:"Kalp Halleri & Korunma Planı",
+      meta:"Kibir/haset/riya + günaha gidiş yollarını kapatma",
+      ref:"Tövbe ve muhasebe omurgası: 66:8, 11:114, İbn Mâce 4250",
+      qs:[
+        {id:"kk1", text:"Kibir/üstünlük hissi geldiğinde fark edip kırmaya çalıştım.", ref:"Kalp terbiyesi"},
+        {id:"kk2", text:"Haset/kıskançlığı beslemek yerine dua ile söndürmeye çalıştım.", ref:"Kalp terbiyesi"},
+        {id:"kk3", text:"Günaha götüren tetikleyicilerimi (yalnızlık, ekran, boşluk vb.) yönetebildim.", ref:"66:8"},
+        {id:"kk4", text:"Düştüysem aynı gün toparlandım: tövbe + küçük salih amel.", ref:"11:114, 4250"},
+        {id:"kk5", text:"Yarın için tek bir net hedef koydum (en zayıf alan).", ref:"Muhasebe"}
+      ]
+    },
+  ];
+
+  function load(){
+    try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; }
+  }
+  function save(s){
+    localStorage.setItem(KEY, JSON.stringify(s));
+  }
+
+  const state = load();
+  state.answers ||= {};
+  state.note ||= "";
+
+  const $survey = document.getElementById("survey");
+  const $fill = document.getElementById("fill");
+  const $pillCount = document.getElementById("pillCount");
+  const $progText = document.getElementById("progText");
+  const $summaryCard = document.getElementById("summaryCard");
+  const $overall = document.getElementById("overall");
+  const $tbl = document.getElementById("tbl");
+  const $planText = document.getElementById("planText");
+  const $note = document.getElementById("note");
+
+  const TOTAL = SECTIONS.reduce((a,s)=>a+s.qs.length,0); // 40
+
+  function answeredCount(){
+    return Object.keys(state.answers).length;
+  }
+  function setProgress(){
+    const done = answeredCount();
+    const pct = Math.round((done/TOTAL)*100);
+    $fill.style.width = pct + "%";
+    $pillCount.textContent = `${done}/${TOTAL}`;
+    $progText.textContent = `İlerleme: %${pct} — bitirince “Özet”ten bölüm analizini gör.`;
+  }
+
+  function render(){
+    $survey.innerHTML = "";
+    SECTIONS.forEach(sec=>{
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="sectionHead">
+          <div>
+            <h2>${sec.title}</h2>
+            <div class="tiny">${sec.meta}</div>
+          </div>
+          <div class="badge">${sec.ref}</div>
+        </div>
+      `;
+
+      sec.qs.forEach((q, idx)=>{
+        const wrap = document.createElement("div");
+        wrap.className = "q";
+        wrap.innerHTML = `
+          <div class="qtitle">${q.text}</div>
+          <div class="qref">Referans omurga: <b>${q.ref}</b> · Kod: <code>${q.id}</code></div>
+          <div class="scale" aria-label="${q.id}"></div>
+          <div class="legend"><span>1 (Hiç)</span><span>3 (Bazen)</span><span>5 (Sürekli)</span></div>
+        `;
+        const scale = wrap.querySelector(".scale");
+
+        SCALE.forEach(opt=>{
+          const b = document.createElement("div");
+          b.className = "opt";
+          b.innerHTML = `<b>${opt.v}</b><div class="tiny" style="margin-top:4px">${opt.t}</div>`;
+          if (state.answers[q.id] === opt.v) b.classList.add("sel");
+          b.addEventListener("click", ()=>{
+            state.answers[q.id] = opt.v;
+            save(state);
+            render(); // basit + güvenilir
+            setProgress();
+          });
+          scale.appendChild(b);
+        });
+
+        card.appendChild(wrap);
+      });
+
+      $survey.appendChild(card);
+    });
+
+    $note.value = state.note || "";
+    setProgress();
+  }
+
+  function sectionScores(){
+    return SECTIONS.map(sec=>{
+      const vals = sec.qs.map(q=>state.answers[q.id]).filter(v=>typeof v==="number");
+      const avg = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
+      return { id: sec.id, title: sec.title, avg, done: vals.length, total: sec.qs.length, ref: sec.ref };
+    });
+  }
+
+  function overallAvg(){
+    const vals = Object.values(state.answers).filter(v=>typeof v==="number");
+    if (!vals.length) return null;
+    return vals.reduce((a,b)=>a+b,0)/vals.length;
+  }
+
+  function planFromLows(scores){
+    const lows = scores.filter(s=>s.avg!==null).sort((a,b)=>a.avg-b.avg).slice(0,3);
+    if (!lows.length) return "Önce birkaç soruyu cevapla; sonra burada 7 günlük mini plan çıkacak.";
+    const tips = [];
+    for (const s of lows){
+      if (s.id==="kul_hakki"){
+        tips.push("🧾 <b>Kul hakkı</b>: 7 gün boyunca (1) kırdığın biri varsa helallik, (2) borç/emanet temizliği, (3) dilde ‘karalama/alay’ sıfır tolerans.");
+      } else if (s.id==="tovbe_umut"){
+        tips.push("🌙 <b>Tövbe</b>: Her gün 2 dk istiğfar + günün sonunda 1 net ‘dönüş’ kararı. Düşüş olursa aynı gün toparlan: tövbe + küçük salih amel.");
+      } else if (s.id==="namaz_farzl"){
+        tips.push("⏰ <b>Namaz</b>: 7 gün tek hedef: vakti kaçırmamak. Alarm + abdest kolaylaştırma + ‘namaz önce’ kuralı.");
+      } else if (s.id==="ahlak_dil"){
+        tips.push("🗣️ <b>Dil</b>: 7 gün “gıybetten kaçış planı”: konu kayınca yön değiştir/sus/ortam değiştir. Kırdıysan hemen onar.");
+      } else if (s.id==="quran_zikir"){
+        tips.push("📖 <b>Kur’an & zikir</b>: Günde 5–10 dk sabit slot. “Az ama sürekli” hedefi.");
+      } else if (s.id==="helal_israf"){
+        tips.push("💳 <b>Helal & israf</b>: 7 gün ‘tek sınır’: ekran/alışveriş/atıştırma tetikleyicisine limit. Küçük sadaka ekle.");
+      } else if (s.id==="kalp_korunma"){
+        tips.push("🛡️ <b>Korunma</b>: Tetikleyicilerini yaz, 2 kural koy: (1) yalnızlık+ekran riski → ortam değiştir, (2) düşüş → hemen toparlan protokolü.");
+      } else {
+        tips.push(`✅ <b>${s.title}</b>: 7 gün boyunca günde 1 küçük davranış hedefi koy (ölçülebilir).`);
+      }
+    }
+    return "<ul style='margin:8px 0 0; padding-left:16px; color:var(--muted)'><li>" + tips.join("</li><li>") + "</li></ul>";
+  }
+
+  function showSummary(){
+    const done = answeredCount();
+    if (done === 0){
+      alert("Önce en az birkaç soruyu cevaplayalım abi 🙂");
+      return;
+    }
+    const scores = sectionScores();
+    const o = overallAvg();
+    $summaryCard.style.display = "block";
+    $overall.textContent = o ? o.toFixed(2) : "—";
+
+    const rows = [];
+    rows.push(`<tr><th>Bölüm</th><th class="right">Ortalama</th><th class="right">Cevap</th></tr>`);
+    for (const s of scores){
+      const avg = (s.avg===null) ? "—" : s.avg.toFixed(2);
+      rows.push(`<tr><td>${s.title}<div class="tiny">${s.ref}</div></td><td class="right"><b>${avg}</b></td><td class="right">${s.done}/${s.total}</td></tr>`);
+    }
+    $tbl.innerHTML = rows.join("");
+    $planText.innerHTML = planFromLows(scores);
+
+    // scroll
+    $summaryCard.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  document.getElementById("btnGo").addEventListener("click", ()=>{
+    const first = document.querySelector(".card:nth-of-type(2)") || document.body;
+    first.scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  document.getElementById("btnSummary").addEventListener("click", showSummary);
+
+  document.getElementById("btnReset").addEventListener("click", ()=>{
+    if (!confirm("Tüm cevaplar ve not silinsin mi?")) return;
+    state.answers = {};
+    state.note = "";
+    save(state);
+    $summaryCard.style.display = "none";
+    render();
+  });
+
+  document.getElementById("btnExport").addEventListener("click", async ()=>{
+    const payload = {
+      ts: new Date().toISOString(),
+      version: "mizan_anket_40_v1",
+      answers: state.answers,
+      overall: overallAvg(),
+      sections: sectionScores(),
+      note: state.note || ""
+    };
+    const txt = JSON.stringify(payload, null, 2);
+    try{
+      await navigator.clipboard.writeText(txt);
+      alert("JSON panoya kopyalandı ✅");
+    }catch{
+      const blob = new Blob([txt], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "mizan-anket-40.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  });
+
+  document.getElementById("btnPrint").addEventListener("click", ()=>window.print());
+
+  $note.addEventListener("input", (e)=>{
+    state.note = e.target.value;
+    save(state);
+  });
+
+  // ilk render
+  render();
+</script>
+</body>
+</html>
